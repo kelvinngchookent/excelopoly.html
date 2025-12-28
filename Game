@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>EXCELOPOLY™ (Prototype) — Kelvin Ng | CEM DISEGNO</title>
+
+  <style>
+    :root{
+      --bg:#0b1220;
+      --text:#e7eefc;
+      --muted:#b7c3dd;
+      --gold:#c7a24a;
+      --teal:#2aaea3;
+      --accent:#7aa7ff;
+      --shadow: 0 10px 28px rgba(0,0,0,.35);
+
+      --labelBg: rgba(6,10,18,.72);
+      --labelBorder: rgba(231,238,252,.16);
+      --labelText: rgba(245,248,255,.98);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 30% 10%, rgba(122,167,255,.18), transparent 60%),
+                  radial-gradient(900px 700px at 75% 30%, rgba(42,174,163,.14), transparent 55%),
+                  radial-gradient(900px 700px at 60% 85%, rgba(199,162,74,.14), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+    }
+    .app{
+      width:min(1280px, 100%);
+      background: rgba(17,27,46,.55);
+      border: 1px solid rgba(34,48,78,.7);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      backdrop-filter: blur(10px);
+    }
+    .header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      padding:16px 18px;
+      background: linear-gradient(180deg, rgba(15,23,42,.9), rgba(17,27,46,.6));
+      border-bottom: 1px solid rgba(34,48,78,.7);
+    }
+    .brand{display:flex;flex-direction:column;gap:4px;min-width: 280px;}
+    .brand .title{font-weight: 800;letter-spacing: .3px;font-size: 18px;line-height: 1.2;}
+    .brand .sub{font-size: 12.5px;color: var(--muted);line-height:1.2;}
+    .statusbar{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+      width:100%;
+    }
+    .pill{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      padding:8px 10px;
+      border-radius: 999px;
+      background: rgba(15,27,51,.65);
+      border: 1px solid rgba(34,48,78,.7);
+      color: var(--text);
+      font-size: 12.5px;
+      white-space:nowrap;
+    }
+    .pill b{font-weight:800}
+    .dot{
+      width:10px;height:10px;border-radius:999px;display:inline-block;
+      box-shadow: 0 0 0 3px rgba(255,255,255,.06) inset;
+    }
+
+    .content{
+      display:grid;
+      grid-template-columns: 1fr 360px;
+      gap:14px;
+      padding:14px;
+    }
+    @media (max-width: 1040px){ .content{grid-template-columns: 1fr} }
+
+    .boardWrap{
+      background: rgba(15,23,42,.55);
+      border: 1px solid rgba(34,48,78,.7);
+      border-radius: 18px;
+      padding:14px;
+      position:relative;
+      overflow:hidden;
+    }
+    .board{
+      display:grid;
+      grid-template-columns: repeat(6, 1fr);
+      grid-template-rows: repeat(6, 1fr);
+      gap:10px;
+      height: 680px;
+      max-height: 68vh;
+      min-height: 540px;
+    }
+
+    .tile{
+      background: rgba(15,27,51,.78);
+      border: 1px solid rgba(34,48,78,.9);
+      border-radius: 14px;
+      padding:9px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      gap:8px;
+      position:relative;
+      overflow:hidden;
+      min-width: 0;
+    }
+    .tile .top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-width:0;}
+    .tile .diff{display:flex;gap:3px;align-items:center;}
+    .tile .diff span{
+      width:7px; height:7px; border-radius:999px; display:inline-block;
+      border: 1px solid rgba(231,238,252,.35);
+      background: rgba(231,238,252,.08);
+    }
+    .tile.easy .diff span:nth-child(-n+1),
+    .tile.med  .diff span:nth-child(-n+2),
+    .tile.hard .diff span:nth-child(-n+3){
+      background: rgba(110,231,183,.92);
+      border-color: rgba(110,231,183,.95);
+    }
+
+    .tile .labelChip{
+      display:inline-flex;
+      align-items:flex-start;
+      gap:6px;
+      padding:6px 7px;
+      border-radius: 10px;
+      background: var(--labelBg);
+      border: 1px solid var(--labelBorder);
+      box-shadow: 0 8px 18px rgba(0,0,0,.25);
+      min-width:0;
+      max-width: 100%;
+    }
+    .tile .labelIcon{
+      flex: 0 0 auto;
+      font-size: 13px;
+      line-height: 1;
+      margin-top: 1px;
+      filter: drop-shadow(0 2px 6px rgba(0,0,0,.35));
+    }
+    .tile .name{
+      font-weight: 950;
+      letter-spacing: .15px;
+      font-size: 11px;
+      line-height: 1.15;
+      color: var(--labelText);
+
+      white-space: normal;
+      overflow: visible;
+      text-overflow: clip;
+
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      max-height: 2.4em;
+      min-width:0;
+    }
+    .tile .hint{
+      font-size: 10px;
+      color: rgba(215,225,246,.92);
+      line-height:1.2;
+      min-height: 24px;
+      padding: 6px 7px;
+      border-radius: 10px;
+      background: rgba(6,10,18,.35);
+      border: 1px solid rgba(231,238,252,.10);
+    }
+
+    .tile.chance{
+      border-color: rgba(199,162,74,.68);
+      background: linear-gradient(180deg, rgba(199,162,74,.22), rgba(15,27,51,.78));
+    }
+    .tile.community{
+      border-color: rgba(42,174,163,.68);
+      background: linear-gradient(180deg, rgba(42,174,163,.22), rgba(15,27,51,.78));
+    }
+    .tile.chance .name,
+    .tile.community .name{
+      font-size: 10.5px;
+    }
+
+    .tile.active{
+      outline: 2px solid rgba(122,167,255,.95);
+      box-shadow: 0 0 0 6px rgba(122,167,255,.18);
+    }
+
+    .tokensOnTile{
+      position:absolute;bottom:8px;left:8px;display:flex;gap:6px;flex-wrap:wrap;
+    }
+    .tok{
+      width:18px;height:18px;border-radius: 6px;
+      border: 1px solid rgba(255,255,255,.22);
+      box-shadow: 0 6px 14px rgba(0,0,0,.25);
+      display:grid; place-items:center;
+      font-size: 11px;font-weight: 900;color: rgba(10,18,32,.95);line-height:1;
+    }
+
+    .center{
+      grid-column: 2 / 6;
+      grid-row: 2 / 6;
+      background: radial-gradient(900px 500px at 40% 10%, rgba(122,167,255,.16), transparent 60%),
+                  radial-gradient(700px 500px at 70% 40%, rgba(42,174,163,.14), transparent 60%),
+                  rgba(15,23,42,.55);
+      border: 1px solid rgba(34,48,78,.7);
+      border-radius: 18px;
+      padding:18px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      align-items:flex-start;
+      justify-content:space-between;
+      position:relative;
+      overflow:hidden;
+    }
+    .center h1{margin:0;font-size: 28px;letter-spacing:.2px;}
+    .center p{margin:0;color: var(--muted);font-size: 13px;line-height:1.35;max-width: 520px;}
+    .legend{display:flex;gap:10px;flex-wrap:wrap;}
+    .legend .tag{
+      padding:8px 10px;border-radius: 999px;border: 1px solid rgba(34,48,78,.75);
+      background: rgba(15,27,51,.6);font-size: 12px;color: var(--muted);
+      display:flex; align-items:center; gap:8px;
+    }
+    .tag .sw{width:10px; height:10px; border-radius: 999px;}
+    .center .meta{
+      display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;width:100%;
+    }
+
+    .side{
+      background: rgba(15,23,42,.55);
+      border: 1px solid rgba(34,48,78,.7);
+      border-radius: 18px;
+      padding:14px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .card{
+      background: rgba(15,27,51,.65);
+      border: 1px solid rgba(34,48,78,.7);
+      border-radius: 14px;
+      padding:12px;
+    }
+    .card h3{
+      margin:0 0 8px 0;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 800;
+      letter-spacing: .2px;
+      text-transform: uppercase;
+    }
+    .big{
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing:.2px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .btnRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;}
+    button{
+      appearance:none;
+      border: 1px solid rgba(34,48,78,.9);
+      background: rgba(122,167,255,.14);
+      color: var(--text);
+      padding:10px 12px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor:pointer;
+      transition: transform .06s ease, background .15s ease, border-color .15s ease;
+      user-select:none;
+    }
+    button:hover{ background: rgba(122,167,255,.18); border-color: rgba(122,167,255,.45) }
+    button:active{ transform: translateY(1px) }
+    button.secondary{ background: rgba(42,174,163,.14) }
+    button.secondary:hover{ background: rgba(42,174,163,.18); border-color: rgba(42,174,163,.45) }
+    button.gold{ background: rgba(199,162,74,.16) }
+    button.gold:hover{ background: rgba(199,162,74,.2); border-color: rgba(199,162,74,.45) }
+    button.danger{ background: rgba(255,107,107,.12) }
+    button.danger:hover{ background: rgba(255,107,107,.16); border-color: rgba(255,107,107,.45) }
+    button:disabled{opacity:.5;cursor:not-allowed;}
+
+    .teams{display:grid;grid-template-columns: 1fr 1fr;gap:10px;}
+    .teamBox{
+      border-radius: 14px;border: 1px solid rgba(34,48,78,.75);
+      padding:10px;background: rgba(15,27,51,.55);
+      display:flex;flex-direction:column;gap:6px;min-width:0;
+    }
+    .teamBox.active{
+      outline: 2px solid rgba(122,167,255,.9);
+      box-shadow: 0 0 0 6px rgba(122,167,255,.12);
+    }
+    .teamHdr{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+    .teamHdr .nm{font-weight: 900;font-size: 13px;display:flex;align-items:center;gap:8px;min-width:0;}
+    .badge{width:10px; height:10px; border-radius: 999px;display:inline-block;}
+    .teamTok{font-size: 18px;font-weight: 950;}
+    .teamBuff{font-size: 12px;color: var(--muted);line-height: 1.2;}
+
+    .log{max-height: 230px;overflow:auto;padding-right:6px;}
+    .log p{
+      margin:0;padding:8px 10px;border-radius: 12px;
+      background: rgba(15,23,42,.35);
+      border: 1px solid rgba(34,48,78,.55);
+      font-size: 12.5px;color: var(--muted);line-height:1.25;
+    }
+    .log p + p{ margin-top:8px; }
+
+    .modalBack{
+      position:fixed;inset:0;background: rgba(0,0,0,.55);
+      display:none;align-items:center;justify-content:center;padding: 18px;z-index: 50;
+    }
+    .modalBack.show{ display:flex; }
+    .modal{
+      width:min(900px, 100%);
+      background: rgba(17,27,46,.92);
+      border: 1px solid rgba(34,48,78,.9);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .modalHead{
+      padding: 14px 16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+      border-bottom: 1px solid rgba(34,48,78,.7);background: rgba(15,23,42,.55);
+    }
+    .modalHead .ttl{font-weight: 950;letter-spacing:.2px;font-size: 14px;line-height:1.2;}
+    .modalHead .sub{font-size: 12px;color: var(--muted);margin-top:4px;line-height:1.25;}
+    .modalBody{padding: 14px 16px;display:flex;flex-direction:column;gap:12px;}
+    .qtext{font-size: 14px;line-height:1.35;color: var(--text);font-weight: 700;white-space:pre-wrap;}
+    .opts{display:grid;grid-template-columns: 1fr 1fr;gap:10px;}
+    @media (max-width: 720px){ .opts{grid-template-columns: 1fr} }
+    .opt{
+      border: 1px solid rgba(34,48,78,.85);
+      background: rgba(15,27,51,.65);
+      border-radius: 14px;
+      padding: 10px 12px;
+      cursor:pointer;
+      transition: transform .06s ease, border-color .15s ease, background .15s ease;
+      min-height: 52px;
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+    }
+    .opt:hover{ border-color: rgba(122,167,255,.45) }
+    .opt:active{ transform: translateY(1px) }
+    .opt .k{
+      font-weight: 950;width: 22px;height: 22px;border-radius: 8px;display:grid;place-items:center;
+      background: rgba(122,167,255,.18);
+      border: 1px solid rgba(122,167,255,.35);
+      flex: 0 0 auto;
+    }
+    .opt .t{font-size: 13px;color: var(--muted);line-height:1.25;font-weight: 650;}
+    .result{
+      padding: 10px 12px;border-radius: 14px;border: 1px solid rgba(34,48,78,.7);
+      background: rgba(15,23,42,.35);color: var(--muted);
+      line-height:1.25;font-size: 12.5px;white-space:pre-wrap;
+    }
+    .result.good{
+      border-color: rgba(110,231,183,.45);
+      background: rgba(110,231,183,.10);
+      color: rgba(231,238,252,.92);
+    }
+    .result.bad{
+      border-color: rgba(255,107,107,.45);
+      background: rgba(255,107,107,.10);
+      color: rgba(231,238,252,.92);
+    }
+    .modalFoot{
+      padding: 12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+      border-top: 1px solid rgba(34,48,78,.7);background: rgba(15,23,42,.45);flex-wrap:wrap;
+    }
+    .small{font-size: 12px;color: var(--muted);line-height:1.25;}
+    .closeX{
+      background: transparent;border: 1px solid rgba(34,48,78,.8);
+      padding: 8px 10px;border-radius: 10px;font-weight: 950;
+    }
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(34,48,78,.7);
+      background: rgba(15,27,51,.55);
+      color: var(--muted);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app" id="app">
+    <div class="header">
+      <div class="brand">
+        <div class="title">EXCELOPOLY™ (Prototype)</div>
+        <div class="sub">Business Problem Solving with Excel — Kelvin Ng | CEM DISEGNO</div>
+      </div>
+      <div class="statusbar">
+        <div class="pill"><span class="dot" style="background:var(--accent)"></span> <b>Round</b> <span id="roundLbl">Q1 / 3</span></div>
+        <div class="pill"><span class="dot" id="activeDot" style="background:var(--accent)"></span> <b>Active</b> <span id="activeTeamLbl">Team A</span></div>
+        <div class="pill"><b>Dice</b> <span id="diceLbl">—</span></div>
+        <div class="pill"><b>Turn</b> <span id="turnLbl">1 / 12</span></div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="boardWrap">
+        <div class="board" id="board">
+          <div class="center">
+            <div>
+              <h1>EXCELOPOLY™</h1>
+              <p>
+                Pair-based, fun, chaotic learning. This is <b>not a test</b>. Discuss first. Protect tokens. Learn the thinking.
+              </p>
+              <div style="height:10px"></div>
+              <div class="legend">
+                <div class="tag"><span class="sw" style="background:rgba(110,231,183,.9)"></span>Department difficulty = random each landing</div>
+                <div class="tag"><span class="sw" style="background:rgba(199,162,74,.9)"></span>Chance = chaos + swings</div>
+                <div class="tag"><span class="sw" style="background:rgba(42,174,163,.9)"></span>CHEST = learning + recovery</div>
+              </div>
+            </div>
+            <div class="meta">
+              <div class="small">
+                Controls: <span class="kbd">Roll Dice</span> → <span class="kbd">Move</span> → <span class="kbd">Answer</span>
+              </div>
+              <div class="small">
+                Token spends: <b>10</b> for Hint / Skip / Reduce Penalty
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="card">
+          <h3>Turn Actions</h3>
+          <div class="big">
+            <span id="actionTitle">Ready</span>
+            <span id="actionMini" class="small">—</span>
+          </div>
+          <div class="btnRow">
+            <button id="rollBtn">Roll Dice</button>
+            <button id="moveBtn" class="secondary" disabled>Move</button>
+            <button id="resetBtn" class="danger">Reset Game</button>
+          </div>
+          <div class="small" id="helperText" style="margin-top:10px">
+            Click <b>Roll Dice</b> to start the turn.
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Teams</h3>
+          <div class="teams" id="teams"></div>
+        </div>
+
+        <div class="card">
+          <h3>Game Log</h3>
+          <div class="log" id="log"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modalBack" id="modalBack" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modalHead">
+        <div>
+          <div class="ttl" id="modalTitle">Title</div>
+          <div class="sub" id="modalSub">Sub</div>
+        </div>
+        <button class="closeX" id="closeModalBtn" title="Close">✕</button>
+      </div>
+      <div class="modalBody" id="modalBody">
+        <div class="qtext" id="qText"></div>
+        <div class="opts" id="opts"></div>
+        <div id="resultBox" class="result" style="display:none"></div>
+      </div>
+      <div class="modalFoot">
+        <div class="small" id="modalFootLeft">—</div>
+        <div class="btnRow" style="margin:0">
+          <button id="hintBtn" class="gold">Buy Hint (10)</button>
+          <button id="aiHintBtn" class="secondary">AI Hint</button>
+          <button id="skipBtn" class="danger">Skip (10)</button>
+
+          <button id="continueBtn" disabled>Continue</button>
+
+          <!-- NEW: Next Round button (shown only after round winner modal) -->
+          <button id="nextRoundBtn" class="gold" style="display:none">Next Round</button>
+
+          <!-- Shown only after final round -->
+          <button id="restartBtn" class="gold" style="display:none">Restart Game</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  const MAX_ROUNDS = 3;                 // Maximum 3 rounds (your requirement)
+  const TURNS_PER_ROUND = 12;           // 4 teams x 3 turns each = 12
+  const TOTAL_TURNS = MAX_ROUNDS * TURNS_PER_ROUND;
+
+  /* ===== Label changes requested earlier ===== */
+  const DISPLAY_NAME = {
+    "Administration": "Admin",
+    "Learning and Development": "L&D",
+    "Research and Development": "R&D",
+    "Accounts": "Acc",
+    "Finance": "Fin",
+    "Facility Department": "Facility",
+    "Community": "CHEST"
+  };
+
+  function displayDeptName(raw){
+    return DISPLAY_NAME[raw] || raw;
+  }
+
+  function tileShortLabel(tile){
+    if(tile.type === "dept") return displayDeptName(tile.key);
+    if(tile.type === "chance") return "CHANCE";
+    return "CHEST";
+  }
+
+  const TEAMS = [
+    { id:"A", name:"Team A", color:"#34d399" },
+    { id:"B", name:"Team B", color:"#60a5fa" },
+    { id:"C", name:"Team C", color:"#fbbf24" },
+    { id:"D", name:"Team D", color:"#fb7185" },
+  ];
+
+  const tokenMap = {
+    1: { correct: +10, wrong: -10 },
+    2: { correct: +15, wrong: -15 },
+    3: { correct: +20, wrong: -20 },
+  };
+
+  /* Board tiles */
+  const boardTiles = [
+    { type:"dept", key:"Administration", diff:"easy", icon:"🗂️", hint:"Clarity & Layout" },
+    { type:"chance", key:"Chance", diff:"med", icon:"⚡", hint:"Chaos + swings" },
+    { type:"dept", key:"Human Resources", diff:"med", icon:"👥", hint:"IF & Rules Thinking" },
+    { type:"dept", key:"Facility Department", diff:"easy", icon:"🛠️", hint:"Practical Decisions" },
+    { type:"community", key:"Community", diff:"med", icon:"🤝", hint:"Learning + recovery" },
+
+    { type:"dept", key:"Procurement", diff:"med", icon:"🧾", hint:"Best Option Analysis" },
+    { type:"dept", key:"Sales", diff:"med", icon:"📈", hint:"Performance Insight" },
+    { type:"chance", key:"Chance", diff:"med", icon:"⚡", hint:"Chaos + swings" },
+    { type:"dept", key:"Marketing", diff:"med", icon:"📣", hint:"Storytelling with Data" },
+
+    { type:"community", key:"Community", diff:"med", icon:"🤝", hint:"Learning + recovery" },
+    { type:"dept", key:"Finance", diff:"hard", icon:"💰", hint:"Numbers That Matter" },
+    { type:"dept", key:"Accounts", diff:"hard", icon:"🧮", hint:"Spot the Difference" },
+    { type:"chance", key:"Chance", diff:"med", icon:"⚡", hint:"Chaos + swings" },
+    { type:"dept", key:"Research and Development", diff:"hard", icon:"🧪", hint:"What-If Logic" },
+    { type:"community", key:"Community", diff:"med", icon:"🤝", hint:"Learning + recovery" },
+
+    { type:"dept", key:"Security", diff:"hard", icon:"🛡️", hint:"Audit & Control" },
+    { type:"dept", key:"Warehouse", diff:"easy", icon:"📦", hint:"Accuracy & Validation" },
+    { type:"dept", key:"Learning and Development", diff:"med", icon:"🎓", hint:"Work Smarter" },
+    { type:"dept", key:"Administration (Back Office)", diff:"easy", icon:"📌", hint:"Clean Structure" },
+    { type:"dept", key:"Administration (Ops)", diff:"easy", icon:"🧱", hint:"Consistency First" },
+  ];
+
+  const deptKeyNormalize = (k) => (k.startsWith("Administration") ? "Administration" : k);
+
+  function mcq(context, question, options, correct, explain){
+    return { context, question, options, correct, explain };
+  }
+
+  /* ===== MCQ Banks (same as before) ===== */
+  const Q = {
+    "Administration": {
+      1: [
+        mcq("A sheet looks messy and inconsistent.","Best first step before analysis?",
+            ["Start formulas immediately","Insert a PivotTable","Clean structure + formatting for readability","Create charts first"],
+            "C","Structure before analysis reduces errors."),
+        mcq("You keep losing track of where the user should type.","What simple layout pattern helps most?",
+            ["Put inputs everywhere","Use a clear input section (highlighted) + output section","Hide gridlines only","Merge cells to look neat"],
+            "B","Separation of input/output improves usability."),
+        mcq("You want a quick way to make headings readable.","Which is a good practice?",
+            ["Random font changes","Use a consistent style (bold, fill, border) for headers","Merge headings across many cells","Avoid formatting"],
+            "B","Consistency increases comprehension.")
+      ],
+      2: [
+        mcq("Your data range expands weekly.","What makes formulas and charts scale automatically?",
+            ["Absolute references everywhere","Convert range into an Excel Table","Copy the whole sheet weekly","Lock rows manually"],
+            "B","Tables are dynamic and maintainable."),
+        mcq("People keep filtering the data and then saving it wrongly.","What is a safer approach?",
+            ["Ask them not to filter","Use a report/dashboard sheet pulling from a source table","Print the data weekly","Use random protection"],
+            "B","Separate source vs reporting reduces breakage."),
+        mcq("A report must be shared to different users and stay stable.","Which design is most robust?",
+            ["One big sheet for everything","Input → Data Table → Output sections clearly separated","Hard-code all totals","Use many merged cells"],
+            "B","Structured layout reduces errors and makes maintenance easier.")
+      ],
+      3: [
+        mcq("A model is used monthly and must survive column changes.","What is a high-safety approach?",
+            ["Reference columns by position only","Use Tables + structured references / header-based lookups","Never add columns","Hard-code results"],
+            "B","Header-based models are more resilient."),
+        mcq("A report must be auditable and easy to handover.","What helps most?",
+            ["Hide all logic","Document assumptions + label inputs/outputs clearly","Use bright colors everywhere","Paste values to stop changes"],
+            "B","Auditability requires clarity."),
+        mcq("You want users to enter numbers only (no text) in an input cell.","Best Excel feature?",
+            ["Conditional formatting","Data Validation rule","Sparklines","Solver"],
+            "B","Validation prevents incorrect inputs.")
+      ]
+    },
+    "Human Resources": {
+      1: [
+        mcq("HR wants to flag attendance below 90%.","Best approach?",
+            ["Manual highlight monthly","IF logic + conditional formatting","Only create a chart","Sort and delete low scores"],
+            "B","Rules-based formatting is ideal here."),
+        mcq("HR wants a quick headcount by department.","Most suitable tool?",
+            ["SUM","PivotTable","Goal Seek","RAND"],
+            "B","PivotTables summarize categories quickly."),
+        mcq("HR wants a dropdown for 'Leave Type'.","Best feature?",
+            ["Data Validation list","Solver","Power Query","Flash Fill"],
+            "A","Validation improves data consistency.")
+      ],
+      2: [
+        mcq("Performance rating: A if >=90, B if >=75, else C.","Most suitable Excel logic?",
+            ["Nested IF (or IFS)","VLOOKUP on random table","Sort then copy values","Merge cells to group employees"],
+            "A","Decision logic fits business rules."),
+        mcq("HR wants to count how many employees are 'On Probation'.","Best function approach?",
+            ["COUNTIF","AVERAGE","RAND","TEXTJOIN"],
+            "A","COUNTIF counts based on criteria."),
+        mcq("HR wants a report showing only employees in 'Sales' with attendance < 90%.","Best approach?",
+            ["Use FILTER (or filter + criteria)","Copy rows manually","Use random sorting","Make a chart first"],
+            "A","Filtering with criteria is direct and repeatable.")
+      ],
+      3: [
+        mcq("Policy: If role=Manager AND attendance<90 then 'Review', else 'OK'.","Best approach?",
+            ["Combine logical tests with AND inside IF","Random color coding","Goal Seek","Copy rules into comments"],
+            "A","Complex policy needs structured logic."),
+        mcq("HR wants a robust lookup from Employee ID to Name, even if columns move.","Best option?",
+            ["VLOOKUP with fixed column index","XLOOKUP using named columns / Table headers","Manual search","Paste values"],
+            "B","Header-aware lookup avoids breakage."),
+        mcq("You want to prevent duplicate Employee IDs.","Best mechanism?",
+            ["Conditional formatting + validation against duplicates","Just trust users","Make IDs text in bold","Use a pie chart"],
+            "A","Controls reduce human error.")
+      ]
+    },
+    "Procurement": {
+      1: [
+        mcq("You need to find a price by Item Code.","Best approach?",
+            ["XLOOKUP (or VLOOKUP)","AVERAGE","RAND","MERGE"],
+            "A","Lookup functions solve matching."),
+        mcq("You want a dropdown list of approved suppliers.","Best feature?",
+            ["Data Validation list","PivotChart","Solver","Freeze Panes"],
+            "A","Validation ensures clean supplier names."),
+        mcq("You want to rank suppliers by lowest price quickly.","Fastest action?",
+            ["Sort price ascending","Create 3D chart","Merge rows","Change theme colors"],
+            "A","Sorting is the simplest ranking move.")
+      ],
+      2: [
+        mcq("Compare two supplier lists to find missing items.","Best approach?",
+            ["XLOOKUP to return Not Found","Print and compare manually","Use chart animations","Merge cells"],
+            "A","Automation beats manual comparison."),
+        mcq("Extract Vendor Code from 'VEN-0345 - ABC SDN BHD'.","Most suitable tool (fast)?",
+            ["Text functions (LEFT/MID/FIND)","Goal Seek","Solver","PivotTable"],
+            "A","Text extraction is common in procurement."),
+        mcq("Quick summary: total spend by supplier.","Best tool?",
+            ["PivotTable","Manual subtotaling","Random filters","Sparklines only"],
+            "A","PivotTables summarize spend quickly.")
+      ],
+      3: [
+        mcq("Method that survives re-ordering columns in supplier list.","Best practice?",
+            ["Index by column number forever","Use header-based lookups (XLOOKUP) / Tables","Never add columns","Hard-code results"],
+            "B","Resilient models use headers."),
+        mcq("Validate PO amount matches (Qty * Unit Price).","Best check?",
+            ["Add a check column + conditional formatting mismatches","Ask user to double-check","Use chart","Hide errors"],
+            "A","Built-in checks reduce leakage."),
+        mcq("Supplier discount depends on qty tiers (>=100 10%, >=50 5%).","Best approach?",
+            ["IFS / nested IF (or lookup tier table)","RAND","COUNTBLANK","Merge cells"],
+            "A","Tiered pricing needs structured rules.")
+      ]
+    },
+    "Sales": {
+      1: [
+        mcq("Top 5 products by revenue.","Best approach?",
+            ["Sort revenue descending + take top","Random chart","Merge cells","Turn off gridlines"],
+            "A","Ranking should be simple."),
+        mcq("Commission = 3% of sales.","Best method?",
+            ["Multiply Sales * 0.03","Use Goal Seek","Use a PivotTable only","Random function"],
+            "A","Direct calculation is best."),
+        mcq("Highlight deals above RM50,000.","Best feature?",
+            ["Conditional formatting rule","3D pie chart","Print report","Manual highlight"],
+            "A","Visual rules improve speed.")
+      ],
+      2: [
+        mcq("Revenue by region and month quickly.","Best tool?",
+            ["PivotTable","Flash Fill","Solver","Scenarios Manager"],
+            "A","PivotTables handle grouped summaries."),
+        mcq("Count deals that are 'Closed Won'.","Best function?",
+            ["COUNTIF","SUM","TEXTJOIN","RANDARRAY"],
+            "A","COUNTIF counts statuses."),
+        mcq("Dashboard updates when new rows added weekly.","Best design?",
+            ["Convert source to Table and base visuals on it","Copy charts each week","Hard-code totals","Avoid adding data"],
+            "A","Dynamic sources reduce maintenance.")
+      ],
+      3: [
+        mcq("Single formula to return only deals for selected region.","Modern approach?",
+            ["FILTER with criteria","Manual copy/paste","Sort randomly","Use merged cells"],
+            "A","Dynamic arrays reduce manual work."),
+        mcq("Reconcile sales vs invoice list to detect missing invoices.","Best approach?",
+            ["XLOOKUP to flag missing","Trust the system","Print and compare","Use pie chart"],
+            "A","Exception reporting is key."),
+        mcq("Sales dates are text, breaking analysis.","Best fix?",
+            ["Convert to real date values (DATEVALUE / Text to Columns)","Ignore and continue","Add colors","Merge cells"],
+            "A","Correct data types are essential.")
+      ]
+    },
+    "Marketing": {
+      1: [
+        mcq("Spot best campaign quickly.","Best first visual?",
+            ["Simple bar chart","3D pie chart","Random colors","No chart—print it"],
+            "A","Clarity beats decoration."),
+        mcq("Combine First + Last Name for mail list.","Best tool?",
+            ["TEXTJOIN / & concatenation","Goal Seek","Solver","PivotChart"],
+            "A","Text joining supports marketing workflows."),
+        mcq("Remove extra spaces from imported campaign names.","Best function?",
+            ["TRIM","RAND","NOW","SORTBY"],
+            "A","TRIM cleans common text issues.")
+      ],
+      2: [
+        mcq("Compare Clicks vs Conversions side-by-side.","Most readable chart?",
+            ["Clustered column chart","Scatter without labels","3D donut","Random waterfall"],
+            "A","Match chart to comparison."),
+        mcq("Tag 'High ROI' when ROI >= 2.0.","Best approach?",
+            ["IF + conditional formatting","Chart only","Manual color fill","Merge cells"],
+            "A","Rules-based tagging is standard."),
+        mcq("Quick summary: total leads by channel.","Best tool?",
+            ["PivotTable","Manual counting","Print and tally","Sparklines"],
+            "A","Summaries should be automated.")
+      ],
+      3: [
+        mcq("Leadership wants one-slide insight, no noise.","Best principle?",
+            ["Less is more: highlight 1–2 key points","Add every metric","Use 10 charts","Neon colors"],
+            "A","Storytelling is selective."),
+        mcq("Return campaign name with highest ROI.","Best approach?",
+            ["Use MAX + XLOOKUP (or INDEX/MATCH)","Manual scan","Random sort","Hide low ROI rows"],
+            "A","Lookup the max metric to identify winner."),
+        mcq("Repeatable dashboard that refreshes fast.","Best practice?",
+            ["Clean source table + pivots + slicers, avoid manual edits","Hard-code numbers","Copy every week","Use merged cells"],
+            "A","Repeatability is the goal.")
+      ]
+    },
+    "Learning and Development": {
+      1: [
+        mcq("Consistent status values across trainers.","Best feature?",
+            ["Data Validation","Goal Seek","PivotChart","Random filters"],
+            "A","Validation reduces inconsistent inputs."),
+        mcq("Quickly reuse the same training report format.","Best habit?",
+            ["Use a template","Rebuild each time","Avoid formatting","Use random fonts"],
+            "A","Templates save time."),
+        mcq("Count how many trainees attended.","Fast method?",
+            ["COUNTA / COUNTIF as appropriate","Goal Seek","Solver","Random"],
+            "A","Counting is a basic reporting action.")
+      ],
+      2: [
+        mcq("Attendance dashboard updates automatically.","Best approach?",
+            ["Tables + PivotTable + slicers","Manual monthly copy","Paste into slides only","Merge cells everywhere"],
+            "A","Automate reporting."),
+        mcq("Tag trainees as 'Pass' if score >= 70.","Best approach?",
+            ["IF logic","RAND","Chart only","Sort and delete"],
+            "A","Decision rule is straightforward."),
+        mcq("Extract the month from a date for monthly reporting.","Best approach?",
+            ["MONTH(date) or TEXT(date,\"mmm\")","Goal Seek","Solver","Merge cells"],
+            "A","Date functions support grouping.")
+      ],
+      3: [
+        mcq("Build report other trainers can use without breaking it.","Best approach?",
+            ["Separate inputs from outputs + validation + clear instructions","Trust users","Hide all formulas","Hard-code totals"],
+            "A","Design for handover."),
+        mcq("Generate a list of unique departments.","Modern best tool?",
+            ["UNIQUE","RANDARRAY","VLOOKUP","MERGE"],
+            "A","UNIQUE is built for this task."),
+        mcq("Dynamic list filtered by selected course.","Modern best tool?",
+            ["FILTER","Manual filtering","Copy/paste","Sort randomly"],
+            "A","Dynamic arrays reduce admin work.")
+      ]
+    },
+    "Research and Development": {
+      1: [
+        mcq("Quick best/expected/worst scenarios.","Best method?",
+            ["Simple scenario table","Random guessing","Only formatting","Sorting"],
+            "A","Scenario thinking supports decisions."),
+        mcq("Compare two versions of a metric.","Simple approach?",
+            ["Create a delta column (New-Old)","Make a 3D chart","Merge rows","Hide one column"],
+            "A","Differences drive insight."),
+        mcq("Test a single input change impact.","Best concept?",
+            ["What-if thinking","Random trial","Pie chart","Freeze panes"],
+            "A","R&D uses structured testing.")
+      ],
+      2: [
+        mcq("See how result changes when one input changes.","Most suitable?",
+            ["Data Table / What-if analysis","Pie chart","Flash Fill","Freeze panes"],
+            "A","Sensitivity analysis."),
+        mcq("Set a target result by changing one input.","Best feature?",
+            ["Goal Seek","RAND","Conditional formatting","Text to Columns"],
+            "A","Goal Seek solves target-setting."),
+        mcq("Show trends over time cleanly.","Best chart?",
+            ["Line chart","3D donut","Scatter without labels","Random colors only"],
+            "A","Line charts show time-series.")
+      ],
+      3: [
+        mcq("Explainable, repeatable analysis for leadership.","Best practice?",
+            ["Document assumptions + separate inputs and outputs","Hard-code best result","Hide formulas","Add colors"],
+            "A","Explainability matters."),
+        mcq("Choose best option among candidates with multiple criteria.","Best approach?",
+            ["Use a simple weighted scoring model","Random selection","Pie chart only","Merge cells"],
+            "A","Scoring models are transparent."),
+        mcq("Dataset is large; you want stable calculations.","Best principle?",
+            ["Keep source clean + avoid volatile formulas + use pivots/tables","Use many volatile functions","Copy everything to new file","Use merges"],
+            "A","Stability improves performance and trust.")
+      ]
+    },
+    "Finance": {
+      1: [
+        mcq("Monthly report keeps breaking when rows increase.","Smartest fix?",
+            ["Add more formulas","Convert data to a Table","Lock cells manually","Use absolute references everywhere"],
+            "B","Tables make ranges dynamic."),
+        mcq("Add thousand separators and 2 decimals consistently.","Best approach?",
+            ["Use number formatting","Type commas manually","Convert to text","Merge cells"],
+            "A","Formatting should be automatic."),
+        mcq("Sum a range quickly.","Best function?",
+            ["SUM","RAND","TEXTJOIN","XLOOKUP"],
+            "A","SUM is core finance.")
+      ],
+      2: [
+        mcq("Reduce reconciliation errors.","Best principle?",
+            ["Single source of truth + consistent structure","More manual checks","Hard-code totals","Use merged cells"],
+            "A","Controls reduce errors."),
+        mcq("Summarize expenses by category.","Best tool?",
+            ["PivotTable","Manual subtotals","Print report","Sparklines"],
+            "A","Automate summarization."),
+        mcq("Flag expenses above budget.","Best approach?",
+            ["Conditional formatting rule","3D chart","Manual highlight","Hide rows"],
+            "A","Rules-based flagging is fast.")
+      ],
+      3: [
+        mcq("Leadership wants KPI trend with clear story, no noise.","Best approach?",
+            ["Simple trend chart + key annotation","Multiple 3D charts","Huge pivot with every field","Random formatting"],
+            "A","Decision-ready visuals."),
+        mcq("Validate totals equal sum of parts.","Best check design?",
+            ["Check column + conditional formatting mismatch","Trust system","Manual calculator","Hide errors"],
+            "A","Built-in checks prevent embarrassment."),
+        mcq("Model must be easy to audit and handover.","Best practice?",
+            ["Clear inputs, assumptions, and outputs + consistent formulas","Hard-code results","Hide logic","Use colors as logic"],
+            "A","Auditability is a design goal.")
+      ]
+    },
+    "Accounts": {
+      1: [
+        mcq("Find duplicate invoice numbers.","Best approach?",
+            ["Conditional formatting for duplicates","Random sorting","Manual scanning","Insert 3D chart"],
+            "A","Find duplicates quickly."),
+        mcq("Count invoices for a specific vendor.","Best function?",
+            ["COUNTIF","MAX","RAND","TEXTAFTER"],
+            "A","Counting with criteria is standard."),
+        mcq("Total invoices for a vendor.","Best function?",
+            ["SUMIF","AVERAGE","UNIQUE","SORT"],
+            "A","SUMIF totals by criteria.")
+      ],
+      2: [
+        mcq("Match payment list vs invoice list to find missing payments.","Best method?",
+            ["XLOOKUP to flag Not Found","Print and highlight manually","Use Sparkline only","Merge cells"],
+            "A","Reconciliation should be automated."),
+        mcq("Extract invoice month for monthly close analysis.","Best approach?",
+            ["MONTH(date) or TEXT(date,\"mmm\")","RAND","Goal Seek","Merge cells"],
+            "A","Date functions support closing."),
+        mcq("Produce exception list of unpaid invoices.","Most suitable workflow?",
+            ["Filter where Paid=No (or blank) and produce a list","3D chart","Manual copy to Word","Random sort"],
+            "A","Exception lists drive action.")
+      ],
+      3: [
+        mcq("Explain mismatches clearly to auditors.","Best practice?",
+            ["Create a clear exception report table","Hide errors and move on","Random filters only","Unstructured notes only"],
+            "A","Transparency matters."),
+        mcq("Ensure invoice IDs follow pattern (INV-000123).","Best control approach?",
+            ["Data Validation + input message","Trust users","Use chart","Hide column"],
+            "A","Controls prevent errors."),
+        mcq("Workbook must be audit-proof.","Best design principle?",
+            ["Document assumptions + keep raw data unchanged + derive reports separately","Hard-code numbers","Use merged cells","Hide data"],
+            "A","Auditability comes from clean process.")
+      ]
+    },
+    "Security": {
+      1: [
+        mcq("Many #N/A errors appear in a report.","Best first step?",
+            ["Understand why lookup fails (missing keys)","Hide error cells","Add more colors","Convert to PDF immediately"],
+            "A","Root cause first."),
+        mcq("Restrict users to only enter values from a list.","Best feature?",
+            ["Data Validation list","Random password","Conditional formatting only","Text wrap"],
+            "A","Validation is a basic control."),
+        mcq("Spot blank critical fields quickly.","Best approach?",
+            ["Conditional formatting for blanks","3D chart","Manual scanning","Hide blanks"],
+            "A","Visual checks are fast.")
+      ],
+      2: [
+        mcq("Report must be audited and controlled.","Best principle?",
+            ["Consistent structure + error checks","Make it pretty only","Merge cells everywhere","Hard-code values"],
+            "A","Controls and checks."),
+        mcq("Detect duplicates in access card IDs.","Best method?",
+            ["Conditional formatting for duplicates","RAND","SUM","TEXTJOIN"],
+            "A","Duplicate detection prevents issues."),
+        mcq("Summary of incidents by type.","Best tool?",
+            ["PivotTable","Manual counting","Print and tally","Sparklines only"],
+            "A","Summaries should be automated.")
+      ],
+      3: [
+        mcq("Reduce chance of users breaking a report.","Best design?",
+            ["Separate inputs + protect structure + use validation","Ask users to be careful","Remove features","Hidden sheets only"],
+            "A","Design reduces risk."),
+        mcq("Create a red/amber/green status based on thresholds.","Best approach?",
+            ["Conditional formatting rules with thresholds","3D chart","Manual fill","Merge cells"],
+            "A","RAG is a classic rule system."),
+        mcq("Create an audit trail of changes (training setting).","Most practical approach?",
+            ["Keep a change log sheet + consistent version naming","Rely on memory","Hide worksheets","Hard-code values"],
+            "A","Process discipline matters.")
+      ]
+    },
+    "Warehouse": {
+      1: [
+        mcq("Consistent item codes entered by many people.","Best feature?",
+            ["Data Validation / dropdown","Goal Seek","PivotChart","Random filters"],
+            "A","Consistency prevents downstream issues."),
+        mcq("Highlight low stock items.","Best approach?",
+            ["Conditional formatting threshold","3D chart","Manual scanning","Print list weekly"],
+            "A","Visual alerts speed action."),
+        mcq("Total quantities quickly.","Best function?",
+            ["SUM","RAND","XLOOKUP","TEXTSPLIT"],
+            "A","SUM is core for totals.")
+      ],
+      2: [
+        mcq("Weekly summary of stock movement by category.","Best tool?",
+            ["PivotTable","Manual totals","Random sorting","Merge cells for grouping"],
+            "A","Automate summaries."),
+        mcq("Prevent negative stock entry.","Best control?",
+            ["Data Validation: number >= 0","Trust users","Color negative numbers","Hide column"],
+            "A","Controls prevent bad data."),
+        mcq("Detect duplicate delivery notes.","Best approach?",
+            ["Conditional formatting duplicates","3D pie chart","Manual scan","Random sort"],
+            "A","Duplicate detection is quick.")
+      ],
+      3: [
+        mcq("Reconcile inbound vs received quantities.","Best method?",
+            ["Check column (Expected-Received) + flag mismatches","Manual comparison","Pie chart","Hide mismatches"],
+            "A","Exception checks reduce losses."),
+        mcq("Dynamic list of items below reorder point.","Modern best tool?",
+            ["FILTER","Manual filter","Copy/paste","Merge cells"],
+            "A","Dynamic lists reduce manual work."),
+        mcq("Item codes inconsistent casing (abc vs ABC).","Best cleanup?",
+            ["UPPER/LOWER + TRIM as needed","Random sort","Hide column","Use chart"],
+            "A","Text cleanup improves matching.")
+      ]
+    },
+    "Facility Department": {
+      1: [
+        mcq("Track maintenance requests; highlight overdue items.","Best approach?",
+            ["Conditional formatting based on due date","Pie chart only","Manual reminders","Random sorting"],
+            "A","Overdue flagging should be automated."),
+        mcq("Need status dropdown: Open / In Progress / Closed.","Best feature?",
+            ["Data Validation list","Solver","PivotChart","Goal Seek"],
+            "A","Dropdown prevents inconsistent statuses."),
+        mcq("Freeze top row headings for scrolling lists.","Best feature?",
+            ["Freeze Panes","Goal Seek","Solver","XLOOKUP"],
+            "A","Freeze Panes improves usability.")
+      ],
+      2: [
+        mcq("Monthly summary of requests by status.","Most efficient method?",
+            ["PivotTable","Manual count","Copy to Word and tally","Guess totals"],
+            "A","Summaries should be automated."),
+        mcq("Calculate days overdue = TODAY() - DueDate.","Best approach?",
+            ["Use date subtraction","Use RAND","Use PivotTable only","Merge cells"],
+            "A","Dates can be calculated directly."),
+        mcq("Flag items due within next 7 days.","Best approach?",
+            ["Conditional formatting using DueDate<=TODAY()+7","3D chart","Manual highlight","Hide rows"],
+            "A","Time-based rules are ideal for ops.")
+      ],
+      3: [
+        mcq("List used by many people; reduce mistakes.","Best model design?",
+            ["Validation + clear inputs + protected structure","Trust users","Hard-code outputs","Merge cells a lot"],
+            "A","Controls reduce chaos."),
+        mcq("Exception view: only overdue + high priority.","Best approach?",
+            ["FILTER with multiple criteria","Manual filter and copy","Random sorting","Chart only"],
+            "A","Multi-criteria filtering is repeatable."),
+        mcq("Audit-friendly summary each month.","Best approach?",
+            ["Source table + pivot summary + saved monthly snapshot","Hard-code totals","Print and write on paper","Hide worksheets"],
+            "A","Repeatable process supports audit trails.")
+      ]
+    }
+  };
+
+  const chanceDeckTemplate = [
+    { title:"Deadline Miracle", text:"You deliver faster than expected.", effect:{type:"tokens", amount:+20}},
+    { title:"Excel Broke at 5PM", text:"A last-minute error appears.", effect:{type:"tokens", amount:-15}},
+    { title:"Management Loves Your Report", text:"Roll again immediately.", effect:{type:"extraRoll"}},
+    { title:"Audit Surprise", text:"Swap tokens with the richest team.", effect:{type:"swapRichest"}},
+    { title:"Quick Win", text:"A small improvement saves time.", effect:{type:"tokens", amount:+10}},
+    { title:"Scope Creep", text:"Extra requests pile up.", effect:{type:"tokens", amount:-10}},
+    { title:"Client Compliment", text:"Steal 10 tokens from the richest team.", effect:{type:"steal", amount:10}},
+    { title:"Data Glitch", text:"A nasty error appears.", effect:{type:"tokens", amount:-20}},
+    { title:"Shortcut Found", text:"You discover a faster way.", effect:{type:"tokens", amount:+15}},
+    { title:"Meeting Overrun", text:"Time lost to meetings.", effect:{type:"tokens", amount:-15}},
+    { title:"Lucky Double", text:"If you rolled doubles this turn, gain +10.", effect:{type:"doubleBonus", amount:10}},
+    { title:"Team Synergy", text:"Great teamwork.", effect:{type:"bundle", tokens:+10, buff:"immunity"}},
+    { title:"Process Upgrade", text:"Next correct answer gives +10 extra.", effect:{type:"buff", buff:"bonusNextCorrect"}},
+    { title:"Unexpected Rework", text:"Next wrong answer costs double.", effect:{type:"buff", buff:"doubleNextWrong"}},
+    { title:"Fast Track", text:"Move forward 3 tiles.", effect:{type:"move", steps:3}},
+  ];
+
+  const communityDeckTemplate = [
+    { title:"Excel Truth", text:"Clean data before analysis.", effect:{type:"buff", buff:"halfPenaltyNextWrong"} },
+    { title:"Table Wisdom", text:"Tables keep reports stable.", effect:{type:"tokens", amount:+10} },
+    { title:"Exception Report", text:"Clear exception lists help everyone.", effect:{type:"buff", buff:"immunity"} },
+    { title:"Pivot Power", text:"Summaries become instant.", effect:{type:"tokens", amount:+10} },
+    { title:"Clarity Wins", text:"Highlight only what matters.", effect:{type:"tokens", amount:+10} },
+    { title:"Consistency", text:"Validation prevents chaos.", effect:{type:"buff", buff:"halfPenaltyNextWrong"} },
+    { title:"Rules Table", text:"Make logic explainable.", effect:{type:"tokens", amount:+15} },
+    { title:"Audit Mindset", text:"Find root cause, not cover-up.", effect:{type:"buff", buff:"immunity"} },
+    { title:"Work Smarter", text:"Templates & standards save time.", effect:{type:"tokens", amount:+10} },
+    { title:"AI Hint Card", text:"Get thinking guidance (not answers).", effect:{type:"aiHint"} },
+    { title:"Recovery Bonus", text:"You bounce back fast.", effect:{type:"tokens", amount:+15} },
+    { title:"Calm Under Pressure", text:"Penalty reduced next wrong.", effect:{type:"buff", buff:"halfPenaltyNextWrong"} },
+  ];
+
+  const aiHints = {
+    generic: [
+      "Which option reduces manual work next month?",
+      "If the dataset doubles, which option still works?",
+      "Which method is easiest to explain to a manager?",
+      "Which choice prevents common human errors?"
+    ],
+    dept: {
+      "Finance": [
+        "Think auditability: clear inputs, consistent structure, checks.",
+        "What choice prevents the report from breaking next month?"
+      ],
+      "Accounts": [
+        "Think exception reporting: find mismatches quickly and clearly.",
+        "Which method produces evidence you can show an auditor?"
+      ],
+      "Human Resources": [
+        "Think maintainable policy logic (rules that can change).",
+        "Which option enforces consistency across many people?"
+      ]
+    }
+  };
+
+  // ---- State ----
+  let state;
+
+  function initState(){
+    state = {
+      round: 1,
+      turnInRound: 0,            // 0..11
+      activeTeamIdx: 0,
+      dice: null,
+      canMove: false,
+      rolledDoubles: false,
+
+      // NEW: Total tokens are cumulative across all rounds
+      teams: TEAMS.map(t => ({
+        ...t,
+        tokens: 50,              // starting tokens only once
+        pos: 0,
+        buffs: { immunity:false, halfPenaltyNextWrong:false, bonusNextCorrect:false, doubleNextWrong:false }
+      })),
+
+      decks: {
+        chance: shuffle([...chanceDeckTemplate]),
+        community: shuffle([...communityDeckTemplate]),
+      },
+
+      // NEW: keep round winners history
+      roundWinners: [],          // [{round, winnerName, tokensSnapshot}]
+      log: []
+    };
+  }
+
+  // ---- DOM ----
+  const boardEl = document.getElementById("board");
+  const teamsEl = document.getElementById("teams");
+  const logEl = document.getElementById("log");
+
+  const roundLbl = document.getElementById("roundLbl");
+  const turnLbl = document.getElementById("turnLbl");
+  const activeTeamLbl = document.getElementById("activeTeamLbl");
+  const activeDot = document.getElementById("activeDot");
+  const diceLbl = document.getElementById("diceLbl");
+
+  const actionTitle = document.getElementById("actionTitle");
+  const actionMini = document.getElementById("actionMini");
+  const helperText = document.getElementById("helperText");
+
+  const rollBtn = document.getElementById("rollBtn");
+  const moveBtn = document.getElementById("moveBtn");
+  const resetBtn = document.getElementById("resetBtn");
+
+  const modalBack = document.getElementById("modalBack");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalSub = document.getElementById("modalSub");
+  const qText = document.getElementById("qText");
+  const optsEl = document.getElementById("opts");
+  const resultBox = document.getElementById("resultBox");
+  const modalFootLeft = document.getElementById("modalFootLeft");
+  const closeModalBtn = document.getElementById("closeModalBtn");
+  const hintBtn = document.getElementById("hintBtn");
+  const aiHintBtn = document.getElementById("aiHintBtn");
+  const skipBtn = document.getElementById("skipBtn");
+  const continueBtn = document.getElementById("continueBtn");
+  const nextRoundBtn = document.getElementById("nextRoundBtn");
+  const restartBtn = document.getElementById("restartBtn");
+
+  let modalCtx = null;
+
+  // ---- Rendering ----
+  function render(){
+    renderBoard();
+    renderTeams();
+    renderHeader();
+    renderLog();
+    renderControls();
+  }
+
+  function renderHeader(){
+    roundLbl.textContent = `Q${state.round} / ${MAX_ROUNDS}`;
+    turnLbl.textContent = `${state.turnInRound + 1} / ${TURNS_PER_ROUND}`;
+    const t = state.teams[state.activeTeamIdx];
+    activeTeamLbl.textContent = t.name;
+    activeDot.style.background = t.color;
+    diceLbl.textContent = state.dice ? `${state.dice.d1} + ${state.dice.d2} = ${state.dice.sum}${state.rolledDoubles ? " (Doubles!)" : ""}` : "—";
+  }
+
+  function renderBoard(){
+    const perimeter = [];
+    for(let c=1;c<=6;c++) perimeter.push([1,c]);
+    for(let r=2;r<=5;r++) perimeter.push([r,6]);
+    for(let c=6;c>=1;c--) perimeter.push([6,c]);
+    for(let r=5;r>=2;r--) perimeter.push([r,1]);
+
+    [...boardEl.querySelectorAll(".tile")].forEach(n => n.remove());
+
+    for(let i=0;i<boardTiles.length;i++){
+      const tile = boardTiles[i];
+      const cell = perimeter[i];
+
+      const tileEl = document.createElement("div");
+      tileEl.className = `tile ${tile.type} ${tile.diff}`;
+      tileEl.style.gridRow = `${cell[0]}`;
+      tileEl.style.gridColumn = `${cell[1]}`;
+      tileEl.dataset.pos = String(i);
+
+      const top = document.createElement("div");
+      top.className = "top";
+
+      const left = document.createElement("div");
+      left.style.minWidth = "0";
+
+      const labelChip = document.createElement("div");
+      labelChip.className = "labelChip";
+
+      const icon = document.createElement("div");
+      icon.className = "labelIcon";
+      icon.textContent = tile.icon;
+
+      const nm = document.createElement("div");
+      nm.className = "name";
+      nm.textContent = tileShortLabel(tile);
+      nm.title =
+        tile.type === "dept" ? tile.key :
+        (tile.type === "chance" ? "Chance" : "Community Chest");
+
+      labelChip.appendChild(icon);
+      labelChip.appendChild(nm);
+
+      const hint = document.createElement("div");
+      hint.className = "hint";
+      hint.textContent = tile.hint;
+
+      left.appendChild(labelChip);
+      left.appendChild(hint);
+
+      const diff = document.createElement("div");
+      diff.className = "diff";
+      diff.innerHTML = `<span></span><span></span><span></span>`;
+
+      top.appendChild(left);
+      top.appendChild(diff);
+
+      tileEl.appendChild(top);
+
+      const tokWrap = document.createElement("div");
+      tokWrap.className = "tokensOnTile";
+      state.teams.forEach(t => {
+        if(t.pos === i){
+          const tt = document.createElement("div");
+          tt.className = "tok";
+          tt.textContent = t.id;
+          tt.style.background = t.color;
+          tokWrap.appendChild(tt);
+        }
+      });
+      tileEl.appendChild(tokWrap);
+
+      const activeTeam = state.teams[state.activeTeamIdx];
+      if(activeTeam.pos === i) tileEl.classList.add("active");
+
+      boardEl.appendChild(tileEl);
+    }
+  }
+
+  function renderTeams(){
+    teamsEl.innerHTML = "";
+    state.teams.forEach((t, idx) => {
+      const box = document.createElement("div");
+      box.className = "teamBox" + (idx === state.activeTeamIdx ? " active" : "");
+
+      const hdr = document.createElement("div");
+      hdr.className = "teamHdr";
+
+      const nm = document.createElement("div");
+      nm.className = "nm";
+      nm.innerHTML = `<span class="badge" style="background:${t.color}"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.name}</span>`;
+
+      const tok = document.createElement("div");
+      tok.className = "teamTok";
+      tok.textContent = t.tokens;
+
+      hdr.appendChild(nm);
+      hdr.appendChild(tok);
+
+      const buff = document.createElement("div");
+      buff.className = "teamBuff";
+      buff.innerHTML = formatBuffs(t);
+
+      box.appendChild(hdr);
+      box.appendChild(buff);
+      teamsEl.appendChild(box);
+    });
+  }
+
+  function formatBuffs(t){
+    const b = t.buffs;
+    const items = [];
+    if(b.immunity) items.push("🛡️ Immunity");
+    if(b.halfPenaltyNextWrong) items.push("➗ Half penalty");
+    if(b.bonusNextCorrect) items.push("➕ Bonus +10");
+    if(b.doubleNextWrong) items.push("⚠️ Double penalty");
+    return items.length ? items.join(" · ") : "No active boosts";
+  }
+
+  function renderLog(){
+    logEl.innerHTML = "";
+    const last = state.log.slice(-8).reverse();
+    last.forEach(line => {
+      const p = document.createElement("p");
+      p.textContent = line;
+      logEl.appendChild(p);
+    });
+  }
+
+  function renderControls(){
+    const t = state.teams[state.activeTeamIdx];
+
+    if(!state.dice){
+      actionTitle.textContent = "Ready";
+      actionMini.textContent = `Team ${t.id}`;
+      helperText.innerHTML = `Click <b>Roll Dice</b> to start the turn for <b>${t.name}</b>.`;
+    } else if(state.canMove){
+      actionTitle.textContent = "Move";
+      actionMini.textContent = `Dice: ${state.dice.sum}`;
+      helperText.innerHTML = `Click <b>Move</b> to advance <b>${state.dice.sum}</b> tiles.`;
+    } else {
+      actionTitle.textContent = "Resolve";
+      actionMini.textContent = "—";
+      helperText.textContent = "Resolve the event/question to continue.";
+    }
+
+    rollBtn.disabled = !!state.dice;
+    moveBtn.disabled = !state.canMove;
+  }
+
+  // ---- Turn mechanics ----
+  rollBtn.addEventListener("click", () => {
+    const d1 = randInt(1,6);
+    const d2 = randInt(1,6);
+    state.dice = { d1, d2, sum: d1 + d2 };
+    state.rolledDoubles = (d1 === d2);
+    state.canMove = true;
+
+    const t = state.teams[state.activeTeamIdx];
+    log(`${t.name} rolled ${d1}+${d2}=${d1+d2}${state.rolledDoubles ? " (Doubles!)" : ""}.`);
+    render();
+  });
+
+  moveBtn.addEventListener("click", () => {
+    if(!state.dice || !state.canMove) return;
+    const steps = state.dice.sum;
+    advanceActiveTeam(steps);
+    state.canMove = false;
+    render();
+
+    const t = state.teams[state.activeTeamIdx];
+    const tile = boardTiles[t.pos];
+
+    if(tile.type === "dept"){
+      const dept = deptKeyNormalize(tile.key);
+      const level = randomDeptLevel(); // random each landing
+      openDeptQuestion(tile, dept, level);
+    } else if(tile.type === "chance"){
+      openChanceCard();
+    } else {
+      openCommunityCard();
+    }
+  });
+
+  resetBtn.addEventListener("click", () => {
+    initState();
+    log("Game reset.");
+    render();
+  });
+
+  function advanceActiveTeam(steps){
+    const t = state.teams[state.activeTeamIdx];
+    t.pos = (t.pos + steps) % boardTiles.length;
+    log(`${t.name} moved to tile ${t.pos + 1}: ${prettyTile(boardTiles[t.pos])}.`);
+  }
+
+  function prettyTile(tile){
+    if(tile.type === "dept") return displayDeptName(tile.key);
+    if(tile.type === "chance") return "CHANCE";
+    return "CHEST";
+  }
+
+  function randomDeptLevel(){
+    // Chill weighting: 40% L1, 40% L2, 20% L3
+    const r = Math.random();
+    if(r < 0.40) return 1;
+    if(r < 0.80) return 2;
+    return 3;
+  }
+
+  // ---- Modal helpers ----
+  function openModal(){ modalBack.classList.add("show"); }
+  function closeModal(){
+    modalBack.classList.remove("show");
+    modalCtx = null;
+    nextTurnIfReady();
+  }
+
+  function setModalMode(mode){
+    // Reset visibility first
+    continueBtn.style.display = "inline-block";
+    nextRoundBtn.style.display = "none";
+    restartBtn.style.display = "none";
+
+    hintBtn.style.display = "inline-block";
+    aiHintBtn.style.display = "inline-block";
+    skipBtn.style.display = "inline-block";
+
+    if(mode === "roundEnd"){
+      // show Next Round, hide Continue and hint tools
+      continueBtn.style.display = "none";
+      nextRoundBtn.style.display = "inline-block";
+      hintBtn.style.display = "none";
+      aiHintBtn.style.display = "none";
+      skipBtn.style.display = "none";
+    }
+    if(mode === "finalEnd"){
+      continueBtn.style.display = "none";
+      restartBtn.style.display = "inline-block";
+      hintBtn.style.display = "none";
+      aiHintBtn.style.display = "none";
+      skipBtn.style.display = "none";
+    }
+  }
+
+  closeModalBtn.addEventListener("click", () => {
+    if(modalCtx?.lockClose) return;
+    closeModal();
+    render();
+  });
+
+  nextRoundBtn.addEventListener("click", () => {
+    if(modalCtx?.kind !== "roundEnd") return;
+    startNextRound();
+    modalBack.classList.remove("show");
+    modalCtx = null;
+    render();
+  });
+
+  restartBtn.addEventListener("click", () => {
+    initState();
+    log("Game restarted. New match begins.");
+    modalBack.classList.remove("show");
+    modalCtx = null;
+    render();
+  });
+
+  // ---- Questions / Cards ----
+  function openDeptQuestion(tile, dept, level){
+    setModalMode("normal");
+
+    const team = state.teams[state.activeTeamIdx];
+    const qbank = (Q[dept] && Q[dept][level]) ? Q[dept][level] : (Q["Administration"][level] || []);
+    const question = pick(qbank);
+    const tokens = tokenMap[level];
+
+    modalCtx = {
+      kind: "mcq",
+      lockClose: true,
+      resolved: false,
+      dept, level, tileName: tile.key, question, tokens,
+    };
+
+    const tileLabel = displayDeptName(tile.key);
+    modalTitle.textContent = `${tile.icon} ${tileLabel} — Difficulty ${level}`;
+    modalSub.textContent = `${tile.hint} • Correct: +${tokens.correct} • Wrong: ${tokens.wrong}`;
+    qText.textContent = `Scenario: ${question.context}\n\nQuestion: ${question.question}`;
+    buildOptions(question);
+
+    resultBox.style.display = "none";
+    resultBox.className = "result";
+    resultBox.textContent = "";
+
+    modalFootLeft.innerHTML = `Team <b>${team.id}</b> is answering. Discuss first.`;
+    continueBtn.disabled = true;
+
+    hintBtn.disabled = team.tokens < 10;
+    skipBtn.disabled = team.tokens < 10;
+
+    openModal();
+  }
+
+  function buildOptions(question){
+    optsEl.innerHTML = "";
+    const letters = ["A","B","C","D"];
+    letters.forEach((L, idx) => {
+      const o = document.createElement("div");
+      o.className = "opt";
+      o.addEventListener("click", () => onChooseOption(L));
+      const k = document.createElement("div");
+      k.className = "k";
+      k.textContent = L;
+      const t = document.createElement("div");
+      t.className = "t";
+      t.textContent = question.options[idx];
+      o.appendChild(k);
+      o.appendChild(t);
+      optsEl.appendChild(o);
+    });
+  }
+
+  function onChooseOption(letter){
+    if(!modalCtx || modalCtx.resolved || modalCtx.kind !== "mcq") return;
+
+    const team = state.teams[state.activeTeamIdx];
+    const { question, level } = modalCtx;
+
+    const isCorrect = (letter === question.correct);
+    const base = tokenMap[level];
+    let delta = isCorrect ? base.correct : base.wrong;
+
+    if(isCorrect && team.buffs.bonusNextCorrect){
+      delta += 10;
+      team.buffs.bonusNextCorrect = false;
+    }
+    if(!isCorrect){
+      if(team.buffs.immunity){
+        delta = 0;
+        team.buffs.immunity = false;
+      } else {
+        if(team.buffs.halfPenaltyNextWrong){
+          delta = Math.ceil(delta / 2);
+          team.buffs.halfPenaltyNextWrong = false;
+        }
+        if(team.buffs.doubleNextWrong){
+          delta = delta * 2;
+          team.buffs.doubleNextWrong = false;
+        }
+      }
+    }
+
+    team.tokens = Math.max(0, team.tokens + delta);
+
+    modalCtx.resolved = true;
+    modalCtx.lockClose = false;
+
+    resultBox.style.display = "block";
+    resultBox.className = "result " + (isCorrect ? "good" : "bad");
+    resultBox.textContent = `${isCorrect ? "✔ Correct" : "✖ Not quite"} — Tokens ${delta >= 0 ? "+" : ""}${delta}.\n\nWhy: ${question.explain}`;
+
+    const deptLabel = displayDeptName(modalCtx.tileName);
+    log(`${team.name} answered ${letter} in ${deptLabel} (D${level}) → ${isCorrect ? "Correct" : "Wrong"} (${delta >= 0 ? "+" : ""}${delta}).`);
+
+    [...optsEl.querySelectorAll(".opt")].forEach(el => {
+      el.style.pointerEvents = "none";
+      el.style.opacity = ".85";
+    });
+
+    continueBtn.disabled = false;
+    render();
+  }
+
+  hintBtn.addEventListener("click", () => {
+    if(!modalCtx || modalCtx.kind !== "mcq") return;
+    const team = state.teams[state.activeTeamIdx];
+    if(team.tokens < 10) return;
+
+    team.tokens -= 10;
+
+    const hint = buildHint(modalCtx);
+    resultBox.style.display = "block";
+    resultBox.className = "result";
+    resultBox.textContent = `Hint: ${hint}\n\n(You spent 10 tokens.)`;
+
+    log(`${team.name} bought a hint (-10).`);
+    render();
+  });
+
+  aiHintBtn.addEventListener("click", () => {
+    if(!modalCtx || modalCtx.kind !== "mcq") return;
+
+    const prompt = buildAIHint(modalCtx);
+    resultBox.style.display = "block";
+    resultBox.className = "result";
+    resultBox.textContent = `AI Hint (thinking only): ${prompt}`;
+
+    log(`${state.teams[state.activeTeamIdx].name} used an AI Hint.`);
+    render();
+  });
+
+  skipBtn.addEventListener("click", () => {
+    if(!modalCtx || modalCtx.kind !== "mcq") return;
+    const team = state.teams[state.activeTeamIdx];
+    if(team.tokens < 10) return;
+
+    team.tokens -= 10;
+    modalCtx.resolved = true;
+    modalCtx.lockClose = false;
+
+    resultBox.style.display = "block";
+    resultBox.className = "result";
+    resultBox.textContent = `Skipped. No reward, no penalty. (You spent 10 tokens.)`;
+
+    [...optsEl.querySelectorAll(".opt")].forEach(el => {
+      el.style.pointerEvents = "none";
+      el.style.opacity = ".85";
+    });
+
+    continueBtn.disabled = false;
+    log(`${team.name} skipped the question (-10).`);
+    render();
+  });
+
+  continueBtn.addEventListener("click", () => {
+    if(!modalCtx) return;
+    closeModal();
+    render();
+  });
+
+  function buildHint(ctx){
+    const dept = ctx.dept;
+    const hints = [
+      "Choose the option that reduces manual work long-term.",
+      "Prefer a method that survives new rows or layout changes.",
+      "Pick the most explainable approach to leadership.",
+      "Avoid options that rely on manual steps every month."
+    ];
+    const deptHints = {
+      "Finance": "Think auditability: stable structure, checks, and clean sources.",
+      "Accounts": "Think exceptions: find mismatches fast and produce proof.",
+      "Human Resources": "Think policies: rules that stay maintainable when requirements change.",
+    };
+    return deptHints[dept] || hints[(ctx.level-1) % hints.length];
+  }
+
+  function buildAIHint(ctx){
+    const pool = aiHints.dept[ctx.dept] || aiHints.generic;
+    return pick(pool);
+  }
+
+  function draw(deckName){
+    const d = state.decks[deckName];
+    if(d.length === 0){
+      state.decks[deckName] = shuffle(deckName === "chance" ? [...chanceDeckTemplate] : [...communityDeckTemplate]);
+    }
+    return state.decks[deckName].shift();
+  }
+
+  function openChanceCard(){
+    setModalMode("normal");
+
+    const team = state.teams[state.activeTeamIdx];
+    const card = draw("chance");
+
+    modalCtx = { kind:"card", lockClose:false, resolved:true };
+    modalTitle.textContent = `⚡ CHANCE — ${card.title}`;
+    modalSub.textContent = card.text;
+
+    qText.textContent = "";
+    optsEl.innerHTML = "";
+    resultBox.style.display = "block";
+    resultBox.className = "result";
+    resultBox.textContent = applyCardEffect(card, team);
+
+    modalFootLeft.innerHTML = `Team <b>${team.id}</b> resolved a CHANCE card.`;
+    continueBtn.disabled = false;
+
+    hintBtn.disabled = true;
+    aiHintBtn.disabled = true;
+    skipBtn.disabled = true;
+
+    openModal();
+    log(`${team.name} drew CHANCE: ${card.title}.`);
+    render();
+  }
+
+  function openCommunityCard(){
+    setModalMode("normal");
+
+    const team = state.teams[state.activeTeamIdx];
+    const card = draw("community");
+
+    modalCtx = { kind:"card", lockClose:false, resolved:true };
+    modalTitle.textContent = `🤝 CHEST — ${card.title}`;
+    modalSub.textContent = card.text;
+
+    qText.textContent = "";
+    optsEl.innerHTML = "";
+    resultBox.style.display = "block";
+    resultBox.className = "result";
+    resultBox.textContent = applyCardEffect(card, team);
+
+    modalFootLeft.innerHTML = `Team <b>${team.id}</b> resolved a CHEST card.`;
+    continueBtn.disabled = false;
+
+    hintBtn.disabled = true;
+    aiHintBtn.disabled = true;
+    skipBtn.disabled = true;
+
+    openModal();
+    log(`${team.name} drew CHEST: ${card.title}.`);
+    render();
+  }
+
+  function applyCardEffect(card, team){
+    const e = card.effect;
+
+    if(e.type === "tokens"){
+      team.tokens = Math.max(0, team.tokens + e.amount);
+      return `Token change: ${e.amount>=0?"+":""}${e.amount}.`;
+    }
+    if(e.type === "extraRoll"){
+      state.rolledDoubles = true;
+      return `Extra turn granted. After Continue, ${team.name} rolls again.`;
+    }
+    if(e.type === "swapRichest"){
+      const richestIdx = state.teams.reduce((best, t, idx) => (t.tokens > state.teams[best].tokens ? idx : best), 0);
+      if(richestIdx === state.activeTeamIdx) return "You are already the richest team. No swap occurs.";
+      const other = state.teams[richestIdx];
+      [team.tokens, other.tokens] = [other.tokens, team.tokens];
+      return `Swapped tokens with ${other.name}.`;
+    }
+    if(e.type === "steal"){
+      const targets = state.teams.map((t,idx)=>({t,idx})).filter(x => x.idx !== state.activeTeamIdx);
+      const richest = targets.reduce((best, x) => (x.t.tokens > best.t.tokens ? x : best), targets[0]);
+      const stealAmt = Math.min(e.amount, richest.t.tokens);
+      richest.t.tokens -= stealAmt;
+      team.tokens += stealAmt;
+      return `Stole ${stealAmt} tokens from ${richest.t.name}.`;
+    }
+    if(e.type === "doubleBonus"){
+      if(state.rolledDoubles){
+        team.tokens += e.amount;
+        return `You rolled doubles earlier: +${e.amount} tokens.`;
+      }
+      return `No doubles this turn. No bonus applied.`;
+    }
+    if(e.type === "bundle"){
+      team.tokens += (e.tokens || 0);
+      if(e.buff) team.buffs[e.buff] = true;
+      return `+${e.tokens} tokens and boost applied: ${prettyBuff(e.buff)}.`;
+    }
+    if(e.type === "buff"){
+      team.buffs[e.buff] = true;
+      return `Boost applied: ${prettyBuff(e.buff)}.`;
+    }
+    if(e.type === "move"){
+      team.pos = (team.pos + e.steps) % boardTiles.length;
+      return `Moved forward ${e.steps} tiles to: ${prettyTile(boardTiles[team.pos])}.`;
+    }
+    if(e.type === "aiHint"){
+      return `AI Hint unlocked: "${pick(aiHints.generic)}"`;
+    }
+    return "No effect.";
+  }
+
+  function prettyBuff(b){
+    const map = {
+      immunity: "Immunity (next penalty = 0)",
+      halfPenaltyNextWrong: "Half penalty (next wrong)",
+      bonusNextCorrect: "Bonus +10 (next correct)",
+      doubleNextWrong: "Double penalty (next wrong)"
+    };
+    return map[b] || b;
+  }
+
+  // ---- Round / Turn advance ----
+  function nextTurnIfReady(){
+    // reset turn controls
+    state.dice = null;
+    state.canMove = false;
+
+    const team = state.teams[state.activeTeamIdx];
+
+    // extra turn if doubles (or chance extraRoll)
+    if(state.rolledDoubles){
+      state.rolledDoubles = false;
+      log(`${team.name} gets an extra turn.`);
+      render();
+      return;
+    }
+
+    // advance to next team
+    state.activeTeamIdx = (state.activeTeamIdx + 1) % state.teams.length;
+    state.turnInRound++;
+
+    // end of round check
+    if(state.turnInRound >= TURNS_PER_ROUND){
+      endRound();
+      return;
+    }
+
+    log(`Next turn: ${state.teams[state.activeTeamIdx].name}.`);
+    render();
+  }
+
+  function endRound(){
+    // Determine winner for THIS round based on current token totals
+    const sorted = [...state.teams].sort((a,b) => b.tokens - a.tokens);
+    const winner = sorted[0];
+    const runner = sorted[1];
+
+    // Record round winner snapshot
+    state.roundWinners.push({
+      round: state.round,
+      winner: winner.name,
+      tokens: state.teams.map(t => ({ name: t.name, tokens: t.tokens }))
+    });
+
+    // If this was the final round, show final end
+    if(state.round >= MAX_ROUNDS){
+      endGameFinal();
+      return;
+    }
+
+    // Otherwise show Round Winner modal with "Next Round" button
+    setModalMode("roundEnd");
+    modalCtx = { kind:"roundEnd", lockClose:true, resolved:true };
+
+    modalTitle.textContent = `🏁 Round ${state.round} Complete — Winner: ${winner.name}`;
+    modalSub.textContent = `Winner tokens: ${winner.tokens}. Runner-up: ${runner.name} (${runner.tokens}).`;
+
+    qText.textContent = "";
+    optsEl.innerHTML = "";
+
+    const leaderboard =
+      sorted.map((t,i)=>`${i+1}. ${t.name} — ${t.tokens}`).join("\n");
+
+    resultBox.style.display = "block";
+    resultBox.className = "result good";
+    resultBox.textContent =
+      `Round ${state.round} Leaderboard:\n${leaderboard}\n\nClick "Next Round" to continue to Round ${state.round + 1}.`;
+
+    modalFootLeft.innerHTML = `EXCELOPOLY™ — Kelvin Ng | CEM DISEGNO`;
+
+    openModal();
+    log(`Round ${state.round} ended. Winner: ${winner.name} (${winner.tokens}).`);
+    render();
+  }
+
+  function startNextRound(){
+    // Increment round
+    state.round++;
+
+    // Reset per-round counters
+    state.turnInRound = 0;
+    state.activeTeamIdx = 0;
+    state.dice = null;
+    state.canMove = false;
+    state.rolledDoubles = false;
+
+    // Optional: clear buffs at new round (keeps the game fair)
+    // If you want buffs to persist across rounds, delete this loop.
+    state.teams.forEach(t => {
+      t.buffs = { immunity:false, halfPenaltyNextWrong:false, bonusNextCorrect:false, doubleNextWrong:false };
+    });
+
+    // Optional: reshuffle decks each round for freshness
+    state.decks.chance = shuffle([...chanceDeckTemplate]);
+    state.decks.community = shuffle([...communityDeckTemplate]);
+
+    log(`Round ${state.round} started. Team A begins.`);
+  }
+
+  function endGameFinal(){
+    setModalMode("finalEnd");
+    modalCtx = { kind:"finalEnd", lockClose:true, resolved:true };
+
+    const sorted = [...state.teams].sort((a,b) => b.tokens - a.tokens);
+    const winner = sorted[0];
+    const runner = sorted[1];
+
+    const history = state.roundWinners
+      .map(r => `Round ${r.round}: ${r.winner}`)
+      .join("\n");
+
+    const leaderboard = sorted.map((t,i)=>`${i+1}. ${t.name} — ${t.tokens}`).join("\n");
+
+    modalTitle.textContent = `🏆 Final Winner — ${winner.name}`;
+    modalSub.textContent = `Final tokens: ${winner.tokens}. Runner-up: ${runner.name} (${runner.tokens}).`;
+
+    qText.textContent = "";
+    optsEl.innerHTML = "";
+
+    resultBox.style.display = "block";
+    resultBox.className = "result good";
+    resultBox.textContent =
+      `Round Winners:\n${history || "(none)"}\n\nFinal Leaderboard:\n${leaderboard}\n\nClick "Restart Game" to play again.`;
+
+    modalFootLeft.innerHTML = `EXCELOPOLY™ — Kelvin Ng | CEM DISEGNO`;
+    openModal();
+
+    log(`Game ended after ${MAX_ROUNDS} rounds. Final winner: ${winner.name} (${winner.tokens}).`);
+    render();
+  }
+
+  // ---- Utilities ----
+  function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  function shuffle(a){
+    for(let i=a.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+  }
+  function log(msg){
+    const ts = new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+    state.log.push(`[${ts}] ${msg}`);
+  }
+
+  // ---- Boot ----
+  initState();
+  log("Welcome to EXCELOPOLY™. Click Roll Dice to begin.");
+  render();
+})();
+</script>
+</body>
+</html>
